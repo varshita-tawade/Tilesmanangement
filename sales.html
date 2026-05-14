@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Sale | Luxury Tiles</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: #000;
+            color: #fff;
+            padding: 40px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .billing-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .form-section {
+            background: #111;
+            padding: 30px;
+            border: 1px solid #222;
+            border-radius: 5px;
+        }
+
+        h3 { border-left: 4px solid #fff; padding-left: 10px; text-transform: uppercase; letter-spacing: 1px; }
+
+        input, select {
+            width: 100%;
+            background: #000;
+            border: 1px solid #333;
+            color: #fff;
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 2px;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        input:focus { border-color: #fff; }
+
+        .calc-box {
+            background: #fff;
+            color: #000;
+            padding: 25px;
+            text-align: right;
+            border-radius: 2px;
+            margin-top: 20px;
+        }
+
+        .calc-box p { margin: 5px 0; font-size: 0.9rem; font-weight: bold; text-transform: uppercase; }
+        .calc-box h2 { margin: 0; font-size: 2.8rem; }
+
+        .btn-submit {
+            background: #fff;
+            color: #000;
+            border: none;
+            width: 100%;
+            padding: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: 0.3s;
+        }
+
+        .btn-submit:hover { background: #00ff00; color: #000; }
+
+        .back-btn { color: #fff; text-decoration: none; border: 1px solid #444; padding: 10px 20px; border-radius: 20px; font-size: 0.9rem; }
+        .back-btn:hover { background: #fff; color: #000; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Create New Invoice</h1>
+    <a href="index.html" class="back-btn">← Dashboard</a>
+</div>
+
+<div class="billing-grid">
+    <div class="form-section">
+        <h3>Customer Details</h3>
+        <input type="text" id="custName" placeholder="Grahakache Naav (Customer Name)">
+        <input type="text" id="custPhone" placeholder="Contact Number (WhatsApp)">
+        
+        <h3>Tile Selection</h3>
+        <select id="tileSelect">
+            <option value="">Select Tile Type</option>
+            <option value="Black Portoro (2x2)">Black Portoro (2x2) - ₹120/sqft</option>
+            <option value="White Carrara (2x4)">White Carrara (2x4) - ₹250/sqft</option>
+            <option value="Italian Marble Glossy">Italian Marble Glossy - ₹350/sqft</option>
+            <option value="Wooden Finish Plank">Wooden Finish Plank - ₹180/sqft</option>
+        </select>
+        <input type="number" id="qty" placeholder="Quantity (Total Sq. Ft.)" oninput="calculateBill()">
+        <input type="number" id="rate" placeholder="Final Rate per Sq. Ft." oninput="calculateBill()">
+    </div>
+
+    <div class="form-section">
+        <h3>Payment Info</h3>
+        <input type="number" id="paid" placeholder="Paid Amount (Kiti paise dile?)" oninput="calculateBill()">
+        
+        <div class="calc-box">
+            <p>Total Bill Amount</p>
+            <h2 id="totalDisplay">₹ 0</h2>
+            <hr style="border: 0.5px solid #eee; margin: 15px 0;">
+            <p>Balance Remaining</p>
+            <h3 id="balanceDisplay" style="color: #ff4d4d; margin: 0; font-size: 1.5rem;">₹ 0</h3>
+        </div>
+
+        <button class="btn-submit" onclick="sendWhatsAppBill()">Generate & Send Bill on WhatsApp</button>
+    </div>
+</div>
+
+<script>
+    // बिल कॅल्क्युलेट करण्यासाठी फंक्शन
+    function calculateBill() {
+        let qty = parseFloat(document.getElementById('qty').value) || 0;
+        let rate = parseFloat(document.getElementById('rate').value) || 0;
+        let paid = parseFloat(document.getElementById('paid').value) || 0;
+
+        let total = qty * rate;
+        let balance = total - paid;
+
+        document.getElementById('totalDisplay').innerText = "₹ " + total.toLocaleString('en-IN');
+        document.getElementById('balanceDisplay').innerText = "₹ " + balance.toLocaleString('en-IN');
+    }
+
+    // WhatsApp वर मेसेज पाठवण्यासाठी फंक्शन
+    function sendWhatsAppBill() {
+        let name = document.getElementById('custName').value;
+        let phone = document.getElementById('custPhone').value;
+        let tile = document.getElementById('tileSelect').value;
+        let qty = document.getElementById('qty').value;
+        let total = document.getElementById('totalDisplay').innerText;
+        let balance = document.getElementById('balanceDisplay').innerText;
+
+        if(name === "" || phone === "" || qty === "0" || tile === "") {
+            alert("Krupaya sagli mahiti vyavasthit bhara!");
+            return;
+        }
+
+        // WhatsApp मेसेज फॉरमॅट (Bold साठी * वापरला आहे)
+        let message = `*INVOICE: LUXURY TILES* %0A%0A` +
+                      `*Customer:* ${name} %0A` +
+                      `*Item:* ${tile} %0A` +
+                      `*Quantity:* ${qty} Sq.Ft. %0A` +
+                      `-------------------------- %0A` +
+                      `*TOTAL BILL:* ${total} %0A` +
+                      `*BALANCE DUE:* ${balance} %0A` +
+                      `-------------------------- %0A` +
+                      `Thank you for your business!`;
+
+        // WhatsApp URL तयार करणे (India साठी 91 prefix लावला आहे)
+        let whatsappURL = `https://wa.me/91${phone}?text=${message}`;
+
+        // नवीन टॅब मध्ये WhatsApp ओपन करणे
+        window.open(whatsappURL, '_blank');
+    }
+</script>
+
+</body>
+</html>
